@@ -1,0 +1,470 @@
+[
+    {
+        "id": "508df76a8bf14fc4",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "aa71b5a81254b1c4",
+        "type": "mqtt in",
+        "z": "508df76a8bf14fc4",
+        "name": "",
+        "topic": "warehouse/inventory",
+        "qos": "2",
+        "datatype": "utf8",
+        "broker": "eb84141a7bbedac2",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 450,
+        "y": 440,
+        "wires": [
+            [
+                "bd08dd647ecddbb7"
+            ]
+        ]
+    },
+    {
+        "id": "bd08dd647ecddbb7",
+        "type": "json",
+        "z": "508df76a8bf14fc4",
+        "name": "",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 610,
+        "y": 440,
+        "wires": [
+            [
+                "f229e85b9b61b623",
+                "63aa89eb32946ce2",
+                "522e83501cea37e1"
+            ]
+        ]
+    },
+    {
+        "id": "f229e85b9b61b623",
+        "type": "function",
+        "z": "508df76a8bf14fc4",
+        "name": "weight",
+        "func": "msg.payload = msg.payload.weight; \nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1250,
+        "y": 400,
+        "wires": [
+            [
+                "cf5eca81f4d182df"
+            ]
+        ]
+    },
+    {
+        "id": "63aa89eb32946ce2",
+        "type": "function",
+        "z": "508df76a8bf14fc4",
+        "name": "items",
+        "func": "msg.payload = msg.payload.items;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1250,
+        "y": 480,
+        "wires": [
+            [
+                "f48d758e5a394202"
+            ]
+        ]
+    },
+    {
+        "id": "cf5eca81f4d182df",
+        "type": "ui_gauge",
+        "z": "508df76a8bf14fc4",
+        "name": "",
+        "group": "6ce75ead484bb337",
+        "order": 4,
+        "width": 16,
+        "height": 8,
+        "gtype": "gage",
+        "title": "\"น้ำหนักรวม (kg)\"",
+        "label": "units",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "50",
+        "colors": [
+            "#ca3838",
+            "#e6e600",
+            "#00b500"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 1480,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "f48d758e5a394202",
+        "type": "ui_text",
+        "z": "508df76a8bf14fc4",
+        "group": "6ce75ead484bb337",
+        "order": 21,
+        "width": 20,
+        "height": 2,
+        "name": "",
+        "label": "\"สินค้าคงเหลือ (ชิ้น)\"",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": true,
+        "font": "",
+        "fontSize": "20",
+        "color": "#000000",
+        "x": 1490,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "522e83501cea37e1",
+        "type": "switch",
+        "z": "508df76a8bf14fc4",
+        "name": "",
+        "property": "msg.payload.items",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "btwn",
+                "v": "0",
+                "vt": "num",
+                "v2": "20",
+                "v2t": "num"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 770,
+        "y": 320,
+        "wires": [
+            [
+                "826cc835f62cb0e8"
+            ],
+            [
+                "969c8010107030b2"
+            ]
+        ]
+    },
+    {
+        "id": "826cc835f62cb0e8",
+        "type": "function",
+        "z": "508df76a8bf14fc4",
+        "name": "Mock Data",
+        "func": "let items = msg.payload.items;\nlet fake_ai_text = \"⚠️ ตอนนี้สินค้าในสต็อกเหลือแค่ \" + items + \" ชิ้นแล้วนะครับ คาดว่าจะหมดในอีก 2 วัน แนะนำให้รีบสั่งของเพิ่มด่วนครับ! 📦\";\n\nmsg.url = \"https://notify-api.line.me/api/notify\";\nmsg.method = \"POST\";\nmsg.headers = {\n    \"Content-Type\": \"application/x-www-form-urlencoded\",\n    \"Authorization\": \"Bearer y7+3NEs9YeIUfuOpWKJtiTj2q6NkjaSr4y/Vcx1O1F5wy13wylT+vSTAPAOSnlidBag3FVenISWIHZxKhpZBVAFSySlTV3lIUFsQT+GBK5ojfgWj5oeD0MfqmdOhTVrKfQDQi/DmTxgFt98jAX+rFgdB04t89/1O/w1cDnyilFU=\" // <--- ใส่ Token LINE ของคุณ\n};\nmsg.payload = { \"message\": fake_ai_text };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1130,
+        "y": 280,
+        "wires": [
+            [
+                "02a7d274ef51a2fa"
+            ]
+        ]
+    },
+    {
+        "id": "02a7d274ef51a2fa",
+        "type": "ui_text",
+        "z": "508df76a8bf14fc4",
+        "group": "6ce75ead484bb337",
+        "order": 1,
+        "width": 20,
+        "height": 3,
+        "name": "",
+        "label": "🤖 AI Smart Alert:",
+        "format": "{{msg.payload.message}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": true,
+        "font": "",
+        "fontSize": 16,
+        "color": "#ff0000",
+        "x": 1490,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "969c8010107030b2",
+        "type": "function",
+        "z": "508df76a8bf14fc4",
+        "name": "function 1",
+        "func": "// ส่งข้อความว่างเปล่าไปทับข้อความเดิม เพื่อให้หน้าเว็บดูสะอาดตา\nmsg.payload = {\n    \"message\": \"\"\n};\n\n// (แต่ถ้าอยากให้โชว์สถานะปกติแทนที่จะว่างไปเลย สามารถเปลี่ยน \"\" เป็น \"✅ สถานะปกติ: สินค้าในคลังมีเพียงพอ\" ก็ได้ครับ)\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1120,
+        "y": 340,
+        "wires": [
+            [
+                "02a7d274ef51a2fa"
+            ]
+        ]
+    },
+    {
+        "id": "905fe72bad3e7ddf",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 2,
+        "width": 20,
+        "height": 1
+    },
+    {
+        "id": "d19298c00be6929d",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 3,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "ce2c78df4966baaf",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 5,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "7630ead98dea2621",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 6,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "3693b2a2b2ffea38",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 7,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "0d7fda48dd25c8bb",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 8,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "b4c26a759d0235c7",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 9,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "452c3c76372221f4",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 10,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "a5ccfc4ce4c80489",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 11,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "4038ce88eaf50a73",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 12,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "7bebb8fb94785f1d",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 13,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "c497021350bcd012",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 14,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "1b855e47858f09fd",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 15,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "4164a927b23c209b",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 16,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "712948a95757a809",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 17,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "967d126bb0fc74af",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 18,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "ee22bd10a1f8e9ed",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 19,
+        "width": 2,
+        "height": 1
+    },
+    {
+        "id": "93902b2a099b63b5",
+        "type": "ui_spacer",
+        "z": "508df76a8bf14fc4",
+        "name": "spacer",
+        "group": "6ce75ead484bb337",
+        "order": 20,
+        "width": 20,
+        "height": 1
+    },
+    {
+        "id": "eb84141a7bbedac2",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "broker.hivemq.com",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "6ce75ead484bb337",
+        "type": "ui_group",
+        "name": "",
+        "tab": "3e92f2136083461f",
+        "order": 1,
+        "disp": true,
+        "width": 20,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "3e92f2136083461f",
+        "type": "ui_tab",
+        "name": "Dashboard",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "810ae947435ffa85",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
